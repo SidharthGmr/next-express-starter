@@ -1,0 +1,261 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model users {
+  id                       Int              @id @default(autoincrement())
+  userId                   String           @unique
+  name                     String
+  phone                    String?
+  email                    String           @unique
+  password                 String
+  role                     Role             @default(USER)
+  isActive                 Boolean          @default(false)
+  isEmailVerified          Boolean          @default(false)
+  emailVerificationToken   String?          @unique
+  emailVerificationExpires DateTime?
+  isPhoneVerified          Boolean          @default(false)
+  loginAttempts            Int              @default(0)
+  lastLoginAt              DateTime?
+  lastLoginIP              String?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime?        @updatedAt
+  status                   Status           @default(Published)
+  token                    String?
+  tokenUpdated             Boolean          @default(false)
+  refreshToken             String?
+  metadata                 Json?
+  sessions                 UserSession[]
+  productsCreated          product[]        @relation("ProductCreatedBy")
+  productsUpdated          product[]        @relation("ProductUpdatedBy")
+  productsDeleted          product[]        @relation("ProductDeletedBy")
+  categoriesCreated        category[]       @relation("CategoryCreatedBy")
+  categoriesUpdated        category[]       @relation("CategoryUpdatedBy")
+  categoriesDeleted        category[]       @relation("CategoryDeletedBy")
+  UserProfile              UserProfile?
+  notifications            Notification[]
+
+  @@index([phone])
+  @@index([role])
+}
+
+model UserProfile {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @unique // Enforces a strict 1-to-1 relationship
+  name            String
+  userName        String    @unique
+  dateOfBirth     DateTime?
+  address         String?
+  city            String?
+  state           String?
+  country         String?
+  pincode         String?
+  bio             String? // Text blobs are better stored here
+  profileImageUrl String?
+  metadata        Json? // Heavy JSON belongs in the less-frequently-queried table
+  user            users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([city, state]) // Helpful for geo-queries
+}
+
+model UserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String
+  accessTokenHash  String    @unique @db.VarChar(255)
+  refreshTokenHash String?   @unique @db.VarChar(255)
+  ipAddress        String?   @db.VarChar(64)
+  userAgent        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  metadata         Json?
+
+  user users @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([revokedAt])
+}
+
+model category {
+  id           Int       @id @default(autoincrement())
+  name         String
+  description  String?
+  images       String[]  @default([])
+  parentId     Int?
+  status       Status    @default(Draft)
+  displayOrder Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+  createdById  String
+  updatedById  String?
+  deletedById  String?
+  metadata     Json?
+
+  children  category[] @relation("CategoryHierarchy")
+  parent    category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  createdBy users      @relation("CategoryCreatedBy", fields: [createdById], references: [userId], onDelete: Restrict)
+  updatedBy users?     @relation("CategoryUpdatedBy", fields: [updatedById], references: [userId], onDelete: SetNull)
+  deletedBy users?     @relation("CategoryDeletedBy", fields: [deletedById], references: [userId], onDelete: SetNull)
+
+  products      product[]
+  masterEntries MasterEntry[]
+
+  @@index([parentId])
+  @@index([status])
+  @@index([displayOrder])
+  @@index([deletedAt])
+}
+
+model product {
+  id           Int       @id @default(autoincrement())
+  name         String
+  parentId     Int?
+  categoryId   Int
+  brandNameId  Int?
+  slug         String    @unique
+  description  String?
+  images       String[]  @default([])
+  status       Status    @default(Draft)
+  displayOrder Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime?
+  deletedAt    DateTime?
+  createdById  String
+  updatedById  String?
+  deletedById  String?
+  metadata     Json?
+
+  children  product[]  @relation("ProductHierarchy")
+  category  category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandName brandName? @relation(fields: [brandNameId], references: [id], onDelete: Restrict)
+  parent    product?   @relation("ProductHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  createdBy users      @relation("ProductCreatedBy", fields: [createdById], references: [userId], onDelete: Restrict)
+  updatedBy users?     @relation("ProductUpdatedBy", fields: [updatedById], references: [userId], onDelete: SetNull)
+  deletedBy users?     @relation("ProductDeletedBy", fields: [deletedById], references: [userId], onDelete: SetNull)
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([brandNameId])
+  @@index([deletedAt])
+}
+
+model MasterEntry {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique
+  slug         String    @unique
+  categoryId   Int?
+  status       Status    @default(Published)
+  displayOrder Int?      @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime? @updatedAt
+  category     category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  metadata     Json?
+
+  @@index([categoryId])
+}
+
+model brandName {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique
+  images       String[]  @default([])
+  status       Status    @default(Draft)
+  displayOrder Int?      @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime? @updatedAt
+  metadata     Json?
+  product      product[]
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  USER
+  STAFF
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+ 
+model ContactMessage {
+  id        Int                  @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    ContactMessageStatus @default(NEW)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime?
+  metadata  Json?
+
+  @@index([status])
+  @@index([createdAt])
+}
+ 
+model Subscriber {
+  id             Int       @id @default(autoincrement())
+  email          String    @unique
+  createdAt      DateTime  @default(now())
+  unsubscribedAt DateTime?
+  metadata       Json?
+
+  @@index([createdAt])
+}
+
+enum Status {
+  Published
+  Draft
+  Trash
+}
+
+enum ContactMessageStatus {
+  NEW
+  READ
+  RESOLVED
+}
+
+model Notification {
+  id          Int              @id @default(autoincrement())
+  recipientId String
+  type        NotificationType
+  title       String           @db.VarChar(200)
+  message     String
+  link        String?
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  metadata    Json?
+  createdAt   DateTime         @default(now())
+  recipient   users            @relation(fields: [recipientId], references: [userId], onDelete: Cascade)
+
+  @@index([recipientId, isRead])
+  @@index([recipientId, createdAt])
+  @@index([type, isRead])
+}
+
+enum NotificationType {
+  USER_REGISTERED
+  GENERAL
+}
+ 
+model EmailTemplate {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  subject   String
+  html      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  metadata  Json?
+}

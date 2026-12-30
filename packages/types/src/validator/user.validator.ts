@@ -1,0 +1,36 @@
+import { z } from "zod";
+import { Roles } from "../enum/role.enum";
+import {
+  emailField,
+  passwordField,
+  personNameField,
+  phoneField,
+} from "./fields";
+
+/** Public sign-up. The password rule matches the API's byte for byte. Phone is optional. */
+export const signupFields = z.object({
+  firstName: personNameField(),
+  lastName: personNameField(),
+  email: emailField(),
+  password: passwordField(),
+  phone: phoneField(false),
+  role: z.nativeEnum(Roles).optional(),
+});
+
+/**
+ * Admin "add user". Deliberately looser than sign-up: a shop creating an account on a
+ * customer's behalf sets a provisional password the customer resets later.
+ */
+export const createUserByAdminFields = z.object({
+  firstName: personNameField(),
+  lastName: personNameField(),
+  email: emailField(),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  phone: phoneField(false),
+  role: z.nativeEnum(Roles).optional(),
+});
+
+export const signupValidator = z.object({ body: signupFields });
+export const createUserByAdminValidator = z.object({
+  body: createUserByAdminFields,
+});
