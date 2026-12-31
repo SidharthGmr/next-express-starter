@@ -13,6 +13,11 @@ export const TYPES = {
   IEmailTemplateService: Symbol.for("EmailTemplateService"),
   ISubscriberService: Symbol.for("SubscriberService"),
   INotificationService: Symbol.for("NotificationService"),
+  IFacebookService: Symbol.for("FacebookService"),
+  ISmmPostService: Symbol.for("SmmPostService"),
+  ISmmWorkerService: Symbol.for("SmmWorkerService"),
+  ISmmRuleService: Symbol.for("SmmRuleService"),
+  ISmmContentService: Symbol.for("SmmContentService"),
 
   //Controllers
   HealthController: Symbol.for("HealthController"),
@@ -27,6 +32,10 @@ export const TYPES = {
   EmailTemplateController: Symbol.for("EmailTemplateController"),
   SubscriberController: Symbol.for("SubscriberController"),
   NotificationController: Symbol.for("NotificationController"),
+  FacebookController: Symbol.for("FacebookController"),
+  SmmPostController: Symbol.for("SmmPostController"),
+  SmmRuleController: Symbol.for("SmmRuleController"),
+  SmmContentController: Symbol.for("SmmContentController"),
 
   //Repositories
   IUnitOfWork: Symbol.for("UnitOfWork"),
@@ -42,4 +51,9 @@ export const TYPES = {
   IEmailTemplateRepository: Symbol.for("EmailTemplateRepository"),
   ISubscriberRepository: Symbol.for("SubscriberRepository"),
   INotificationRepository: Symbol.for("NotificationRepository"),
+  ISocialRepository: Symbol.for("SocialRepository"),
+  ISmmPostRepository: Symbol.for("SmmPostRepository"),
+  IJobRepository: Symbol.for("JobRepository"),
+  ISmmRuleRepository: Symbol.for("SmmRuleRepository"),
+  ISmmContentRepository: Symbol.for("SmmContentRepository"),
 };

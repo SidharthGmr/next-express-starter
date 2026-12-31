@@ -9,6 +9,7 @@ export * from "./params/contact-message.params";
 export * from "./params/subscriber.params";
 export * from "./params/notification.params";
 export * from "./params/master-entry.params";
+export * from "./params/smm.params";
 
 // dtos
 export * from "./dto/list-response.dto";
@@ -33,6 +34,7 @@ export * from "./dto/master-entry.dto";
 export * from "./dto/dashboard.dto";
 export * from "./dto/media.dto";
 export * from "./dto/newsletter.dto";
+export * from "./dto/smm.dto";
 
 // enums
 export * from "./enum/role.enum";
@@ -41,6 +43,7 @@ export * from "./enum/status-values.enum";
 export * from "./enum/contact-message-status.enum";
 export * from "./enum/notification-type.enum";
 export * from "./enum/gender.enum";
+export * from "./enum/smm.enum";
 
 // models
 export * from "./model/category.model";
@@ -55,6 +58,7 @@ export * from "./model/auth.model";
 export * from "./model/user.model";
 export * from "./model/master-entry.model";
 export * from "./model/newsletter.model";
+export * from "./model/smm.model";
 
 // validators
 export * from "./validator/category.validator";
@@ -70,6 +74,7 @@ export * from "./validator/fields";
 export * from "./validator/auth.validator";
 export * from "./validator/user.validator";
 export * from "./validator/master-entry.validator";
+export * from "./validator/smm.validator";
 
 // common
 export * from "./common/email-template-defs";

@@ -13,6 +13,11 @@ import { IContactMessageService } from "./interfaces/Icontact-message.service";
 import { IEmailTemplateService } from "./interfaces/Iemail-template.service";
 import { ISubscriberService } from "./interfaces/Isubscriber.service";
 import { INotificationService } from "./interfaces/Inotification.service";
+import { IFacebookService } from "./interfaces/Ifacebook.service";
+import { ISmmPostService } from "./interfaces/Ismm-post.service";
+import { ISmmWorkerService } from "./interfaces/Ismm-worker.service";
+import { ISmmRuleService } from "./interfaces/Ismm-rule.service";
+import { ISmmContentService } from "./interfaces/Ismm-content.service";
 
 export default class UnitOfService implements IUnitOfService {
   public User: IUserService;
@@ -27,6 +32,11 @@ export default class UnitOfService implements IUnitOfService {
   public EmailTemplate: IEmailTemplateService;
   public Subscriber: ISubscriberService;
   public Notification: INotificationService;
+  public Facebook: IFacebookService;
+  public SmmPost: ISmmPostService;
+  public SmmWorker: ISmmWorkerService;
+  public SmmRule: ISmmRuleService;
+  public SmmContent: ISmmContentService;
 
   constructor(
     user = container.get<IUserService>(TYPES.IUserService),
@@ -41,6 +51,11 @@ export default class UnitOfService implements IUnitOfService {
     emailTemplate = container.get<IEmailTemplateService>(TYPES.IEmailTemplateService),
     subscriber = container.get<ISubscriberService>(TYPES.ISubscriberService),
     notification = container.get<INotificationService>(TYPES.INotificationService),
+    facebook = container.get<IFacebookService>(TYPES.IFacebookService),
+    smmPost = container.get<ISmmPostService>(TYPES.ISmmPostService),
+    smmWorker = container.get<ISmmWorkerService>(TYPES.ISmmWorkerService),
+    smmRule = container.get<ISmmRuleService>(TYPES.ISmmRuleService),
+    smmContent = container.get<ISmmContentService>(TYPES.ISmmContentService),
   ) {
     this.User = user;
     this.Account = account;
@@ -54,5 +69,10 @@ export default class UnitOfService implements IUnitOfService {
     this.EmailTemplate = emailTemplate;
     this.Subscriber = subscriber;
     this.Notification = notification;
+    this.Facebook = facebook;
+    this.SmmPost = smmPost;
+    this.SmmWorker = smmWorker;
+    this.SmmRule = smmRule;
+    this.SmmContent = smmContent;
   }
 }

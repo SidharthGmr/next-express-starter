@@ -38,6 +38,8 @@ import SubscriberService from '@/services/SubscriberService';
 import ISubscriberService from '@/services/interfaces/ISubscriberService';
 import NotificationService from '@/services/NotificationService';
 import INotificationService from '@/services/interfaces/INotificationService';
+import SmmService from '@/services/SmmService';
+import ISmmService from '@/services/interfaces/ISmmService';
 import UnitOfService from '@/services/UnitOfService';
 import UserListService from '@/services/UserListService';
 
@@ -64,5 +66,6 @@ container.bind<IEmailTemplateService>(TYPES.IEmailTemplateService).to(EmailTempl
 container.bind<IMediaService>(TYPES.IMediaService).to(MediaService);
 container.bind<ISubscriberService>(TYPES.ISubscriberService).to(SubscriberService);
 container.bind<INotificationService>(TYPES.INotificationService).to(NotificationService);
+container.bind<ISmmService>(TYPES.ISmmService).to(SmmService);
 
 export { container };

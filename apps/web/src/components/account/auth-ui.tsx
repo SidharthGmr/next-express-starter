@@ -117,14 +117,14 @@ export function AuthCardHeader({
   eyebrow,
   title,
   description,
-  icon: Icon,
+  icon: _Icon,
 }: {
   /** Optional pill above the title; omitted, the title sits alone. */
   eyebrow?: string;
   title: string;
   /** Plain text or JSX (e.g. a sentence with an inline link). */
   description: ReactNode;
-  icon: LucideIcon;
+  icon?: LucideIcon;
 }) {
   return (
     <header>
@@ -139,12 +139,7 @@ export function AuthCardHeader({
           <h1 className={cn('bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-2xl font-bold tracking-tight text-transparent', eyebrow && 'mt-3')}>
             {title}
           </h1>
-        </div>
-
-        {/* Gradient icon tile with a soft cast shadow in the brand color. */}
-        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-lg shadow-primary/30 ring-1 ring-inset ring-white/20">
-          <Icon className="h-5 w-5" aria-hidden />
-        </span>
+        </div> 
       </div>
 
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>

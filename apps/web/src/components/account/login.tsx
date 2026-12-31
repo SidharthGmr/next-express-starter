@@ -9,7 +9,7 @@ import { useRoleRedirect } from '@/hooks/use-role-base-redirection';
 import { loginFields } from '@pms/types';
 import { zodResolver } from '@/lib/zod-resolver';
 import { UserDto, LoginModel } from '@pms/types';
-import { ArrowRight, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Lock, Mail } from 'lucide-react';
 import { getSession, signIn, useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -146,7 +146,7 @@ export default function LoginModule() {
             </Link>
           </>
         }
-        icon={ShieldCheck}
+         
       /> 
       <Form {...form}>
         <form autoComplete="off" onSubmit={handleSubmit(submitData)} className="mt-6 space-y-4">

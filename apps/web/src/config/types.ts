@@ -17,4 +17,5 @@ export const TYPES = {
   IMediaService: Symbol.for('IMediaService'),
   ISubscriberService: Symbol.for('ISubscriberService'),
   INotificationService: Symbol.for('INotificationService'),
+  ISmmService: Symbol.for('ISmmService'),
 };

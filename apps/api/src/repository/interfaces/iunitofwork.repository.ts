@@ -11,6 +11,11 @@ import { IContactMessageRepository } from "./icontact-message.repository";
 import { IEmailTemplateRepository } from "./iemail-template.repository";
 import { ISubscriberRepository } from "./isubscriber.repository";
 import { INotificationRepository } from "./inotification.repository";
+import { ISocialRepository } from "./isocial.repository";
+import { ISmmPostRepository } from "./ismm-post.repository";
+import { IJobRepository } from "./ijob.repository";
+import { ISmmRuleRepository } from "./ismm-rule.repository";
+import { ISmmContentRepository } from "./ismm-content.repository";
 
 export default interface IUnitOfWork {
   User: IUserRepository;
@@ -25,6 +30,11 @@ export default interface IUnitOfWork {
   EmailTemplate: IEmailTemplateRepository;
   Subscriber: ISubscriberRepository;
   Notification: INotificationRepository;
+  Social: ISocialRepository;
+  SmmPost: ISmmPostRepository;
+  Job: IJobRepository;
+  SmmRule: ISmmRuleRepository;
+  SmmContent: ISmmContentRepository;
 
   /**
    * Executes a set of operations within a database transaction.

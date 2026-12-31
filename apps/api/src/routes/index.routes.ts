@@ -11,6 +11,7 @@ import contactMessageRouter from "./contactMessageRoutes";
 import emailTemplateRouter from "./emailTemplateRoutes";
 import subscriberRouter from "./subscriberRoutes";
 import notificationRouter from "./notificationRoutes";
+import smmRouter from "./smmRoutes";
 
 const routes = express.Router();
 
@@ -26,5 +27,6 @@ routes.use("/contact-messages", contactMessageRouter);
 routes.use("/email-templates", emailTemplateRouter);
 routes.use("/subscribers", subscriberRouter);
 routes.use("/notifications", notificationRouter);
+routes.use("/smm", smmRouter);
 
 export default routes;

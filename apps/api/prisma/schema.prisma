@@ -41,6 +41,10 @@ model users {
   categoriesDeleted        category[]       @relation("CategoryDeletedBy")
   UserProfile              UserProfile?
   notifications            Notification[]
+  socialAccountsConnected  SocialAccount[]  @relation("SocialAccountConnectedBy")
+  smmPostsCreated          SmmPost[]        @relation("SmmPostCreatedBy")
+  smmPostsUpdated          SmmPost[]        @relation("SmmPostUpdatedBy")
+  autoPostRulesCreated     AutoPostRule[]   @relation("AutoPostRuleCreatedBy")
 
   @@index([phone])
   @@index([role])
@@ -258,4 +262,327 @@ model EmailTemplate {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   metadata  Json?
+}
+
+// --- SMM posting. Meta tokens live ONLY as AES-256-GCM ciphertext; scheduled
+// posts are Job rows (never timers); targets carry per-Page outcomes. ---
+
+enum SocialProvider {
+  FACEBOOK
+}
+
+enum ConnectionStatus {
+  CONNECTED
+  TOKEN_EXPIRED
+  REVOKED
+  DISCONNECTED
+  ERROR
+}
+
+model SocialAccount {
+  id                String           @id @default(uuid()) @db.Uuid
+  provider          SocialProvider   @default(FACEBOOK)
+  providerUserId    String
+  displayName       String
+  email             String?
+  avatarUrl         String?
+  accessTokenCipher String // AES-256-GCM ciphertext. Never exposed by any endpoint.
+  tokenExpiresAt    DateTime?
+  scopes            String[]         @default([])
+  status            ConnectionStatus @default(CONNECTED)
+  lastValidatedAt   DateTime?
+  lastErrorMessage  String?
+  connectedById     String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  metadata          Json?
+
+  connectedBy users?       @relation("SocialAccountConnectedBy", fields: [connectedById], references: [userId], onDelete: SetNull)
+  pages       SocialPage[]
+
+  @@unique([provider, providerUserId])
+  @@index([status])
+}
+
+model SocialPage {
+  id                String           @id @default(uuid()) @db.Uuid
+  accountId         String           @db.Uuid
+  provider          SocialProvider   @default(FACEBOOK)
+  providerPageId    String
+  name              String
+  username          String?
+  category          String?
+  pictureUrl        String?
+  accessTokenCipher String // Page token ciphertext. Never exposed.
+  tokenExpiresAt    DateTime? // Page tokens from a long-lived user token declare none
+  tasks             String[]         @default([]) // must include CREATE_CONTENT to publish
+  status            ConnectionStatus @default(CONNECTED)
+  isActive          Boolean          @default(true) // per-Page enable/disable switch
+  lastValidatedAt   DateTime?
+  lastPublishedAt   DateTime?
+  lastErrorMessage  String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  metadata          Json?
+
+  account     SocialAccount        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  targets     SmmPostTarget[]
+  ruleTargets AutoPostRuleTarget[]
+
+  @@unique([provider, providerPageId])
+  @@index([accountId])
+  @@index([status, isActive])
+}
+
+// --- Website content ingestion + auto-post rules ---
+
+enum ContentType {
+  BLOG
+  RESOURCE
+}
+
+enum ContentSource {
+  WEBHOOK
+  MANUAL
+}
+
+enum ContentStatus {
+  PENDING
+  PROCESSED
+  SKIPPED
+  FAILED
+}
+
+/// An article published on the organisation's website; the trigger for auto-posting.
+model ContentItem {
+  id          String        @id @default(uuid()) @db.Uuid
+  externalId  String?
+  type        ContentType   @default(BLOG)
+  title       String
+  url         String        @unique // idempotency: a retried webhook cannot duplicate
+  summary     String?
+  bodyText    String?
+  imageUrl    String?
+  author      String?
+  categories  String[]      @default([])
+  tags        String[]      @default([])
+  publishedAt DateTime      @default(now())
+  source      ContentSource @default(WEBHOOK)
+  status      ContentStatus @default(PENDING)
+  skipReason  String?
+  processedAt DateTime?
+  rawPayload  Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  metadata    Json?
+
+  posts SmmPost[]
+
+  @@index([status])
+  @@index([type, publishedAt])
+}
+
+enum RuleMatchMode {
+  ANY
+  ALL
+}
+
+enum ScheduleStrategy {
+  IMMEDIATE
+  DELAY
+  FIXED_TIME
+}
+
+model AutoPostRule {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  enabled     Boolean @default(true)
+  priority    Int     @default(100) // lower runs first
+
+  contentTypes   ContentType[] @default([])
+  categories     String[]      @default([])
+  keywordInclude String[]      @default([])
+  keywordExclude String[]      @default([])
+  matchMode      RuleMatchMode @default(ANY)
+
+  captionTemplate  String   @default("{{title}}")
+  hashtags         String[] @default([])
+  includeLink      Boolean  @default(true)
+  useFeaturedImage Boolean  @default(true)
+
+  scheduleStrategy ScheduleStrategy @default(IMMEDIATE)
+  delayMinutes     Int?
+  fixedTimeOfDay   String? // "HH:mm"
+  timezone         String           @default("UTC")
+  /// When true the generated post lands in DRAFT for human approval.
+  requireApproval  Boolean          @default(false)
+
+  lastTriggeredAt DateTime?
+  triggerCount    Int       @default(0)
+  createdById     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  metadata        Json?
+
+  createdBy users?               @relation("AutoPostRuleCreatedBy", fields: [createdById], references: [userId], onDelete: SetNull)
+  targets   AutoPostRuleTarget[]
+  posts     SmmPost[]
+
+  @@index([enabled, priority])
+}
+
+model AutoPostRuleTarget {
+  id     String @id @default(uuid()) @db.Uuid
+  ruleId String @db.Uuid
+  pageId String @db.Uuid
+
+  rule AutoPostRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  page SocialPage   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, pageId])
+}
+
+/// Single-use CSRF/replay guard for the OAuth redirect.
+model OAuthState {
+  id         String    @id @default(uuid()) @db.Uuid
+  state      String    @unique
+  userId     String
+  redirectTo String? // only same-origin relative paths are stored (open-redirect guard)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  metadata   Json?
+
+  @@index([expiresAt])
+}
+
+enum SmmPostStatus {
+  DRAFT
+  SCHEDULED
+  PROCESSING
+  PUBLISHED
+  PARTIALLY_PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+enum SmmTargetStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+  FAILED
+  CANCELLED
+  SKIPPED
+}
+
+enum SmmPostSource {
+  MANUAL
+  AUTO_RULE
+}
+
+model SmmPost {
+  id       String        @id @default(uuid()) @db.Uuid
+  title    String
+  caption  String // the text sent to Facebook
+  hashtags String[]      @default([])
+  linkUrl  String?
+  images   String[]      @default([]) // public Cloudinary URLs - Meta fetches the bytes itself
+  status   SmmPostStatus @default(DRAFT)
+  source   SmmPostSource @default(MANUAL)
+
+  // Auto-rule provenance. idempotencyKey makes re-processing a no-op.
+  idempotencyKey String? @unique
+  contentItemId  String? @db.Uuid
+  ruleId         String? @db.Uuid
+
+  scheduledAt DateTime?
+  timezone    String    @default("UTC")
+  publishedAt DateTime?
+
+  attemptCount  Int       @default(0)
+  maxAttempts   Int       @default(3)
+  lastError     String?
+  lastAttemptAt DateTime?
+
+  createdById String
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  metadata    Json?
+
+  createdBy   users           @relation("SmmPostCreatedBy", fields: [createdById], references: [userId], onDelete: Restrict)
+  updatedBy   users?          @relation("SmmPostUpdatedBy", fields: [updatedById], references: [userId], onDelete: SetNull)
+  contentItem ContentItem?    @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  rule        AutoPostRule?   @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  targets     SmmPostTarget[]
+
+  @@index([status, scheduledAt])
+  @@index([createdAt])
+}
+
+model SmmPostTarget {
+  id               String          @id @default(uuid()) @db.Uuid
+  postId           String          @db.Uuid
+  pageId           String          @db.Uuid
+  status           SmmTargetStatus @default(PENDING)
+  remotePostId     String? // Meta's "{page-id}_{post-id}"
+  permalinkUrl     String?
+  publishedAt      DateTime?
+  attempts         Int             @default(0)
+  lastAttemptAt    DateTime?
+  lastError        String?
+  lastErrorCode    Int? // Graph error code
+  lastErrorSubcode Int?
+  fbTraceId        String? // Meta's fbtrace_id - what Meta support asks for
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  metadata         Json?
+
+  post SmmPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  page SocialPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+
+  @@unique([postId, pageId])
+  @@index([status])
+  @@index([pageId])
+}
+
+enum JobStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  FAILED
+  DEAD
+  CANCELLED
+}
+
+/// Durable job queue: workers claim disjoint batches with SKIP LOCKED.
+model Job {
+  id          String    @id @default(uuid()) @db.Uuid
+  type        String // "smm.publish", ...
+  payload     Json
+  status      JobStatus @default(PENDING)
+  priority    Int       @default(100) // lower runs first
+  runAt       DateTime  @default(now())
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+
+  lockedBy      String?
+  lockedAt      DateTime?
+  lockExpiresAt DateTime? // crash recovery: expired lock => reclaimable
+
+  startedAt   DateTime?
+  completedAt DateTime?
+  lastError   String?
+  result      Json?
+
+  dedupeKey String? @unique // same logical job enqueued twice is a no-op
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  metadata  Json?
+
+  @@index([status, runAt, priority])
+  @@index([type, status])
+  @@index([lockExpiresAt])
 }

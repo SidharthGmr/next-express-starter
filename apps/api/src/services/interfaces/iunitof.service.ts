@@ -10,6 +10,11 @@ import { IContactMessageService } from "./Icontact-message.service";
 import { IEmailTemplateService } from "./Iemail-template.service";
 import { ISubscriberService } from "./Isubscriber.service";
 import { INotificationService } from "./Inotification.service";
+import { IFacebookService } from "./Ifacebook.service";
+import { ISmmPostService } from "./Ismm-post.service";
+import { ISmmWorkerService } from "./Ismm-worker.service";
+import { ISmmRuleService } from "./Ismm-rule.service";
+import { ISmmContentService } from "./Ismm-content.service";
 
 export default interface IUnitOfService {
   User: IUserService;
@@ -24,4 +29,9 @@ export default interface IUnitOfService {
   EmailTemplate: IEmailTemplateService;
   Subscriber: ISubscriberService;
   Notification: INotificationService;
+  Facebook: IFacebookService;
+  SmmPost: ISmmPostService;
+  SmmWorker: ISmmWorkerService;
+  SmmRule: ISmmRuleService;
+  SmmContent: ISmmContentService;
 }

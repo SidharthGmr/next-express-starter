@@ -20,6 +20,7 @@ import ISubscriberService from './interfaces/ISubscriberService';
 import INotificationService from './interfaces/INotificationService';
 import IUnitOfService from './interfaces/IUnitOfService';
 import IUserListService from './interfaces/IUserListService.ts';
+import ISmmService from './interfaces/ISmmService';
 
 @injectable()
 export default class UnitOfService implements IUnitOfService {
@@ -40,6 +41,7 @@ export default class UnitOfService implements IUnitOfService {
   public MediaService: IMediaService;
   public SubscriberService: ISubscriberService;
   public NotificationService: INotificationService;
+  public SmmService: ISmmService;
 
   constructor(
     httpService = container.get<IHttpService>(TYPES.IHttpService),
@@ -59,6 +61,7 @@ export default class UnitOfService implements IUnitOfService {
     mediaService = container.get<IMediaService>(TYPES.IMediaService),
     subscriberService = container.get<ISubscriberService>(TYPES.ISubscriberService),
     notificationService = container.get<INotificationService>(TYPES.INotificationService),
+    smmService = container.get<ISmmService>(TYPES.ISmmService),
   ) {
     this.HttpService = httpService;
     this.AccountService = accountService;
@@ -77,5 +80,6 @@ export default class UnitOfService implements IUnitOfService {
     this.MediaService = mediaService;
     this.SubscriberService = subscriberService;
     this.NotificationService = notificationService;
+    this.SmmService = smmService;
   }
 }

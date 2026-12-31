@@ -15,6 +15,11 @@ import { IContactMessageRepository } from "./interfaces/icontact-message.reposit
 import { IEmailTemplateRepository } from "./interfaces/iemail-template.repository";
 import { ISubscriberRepository } from "./interfaces/isubscriber.repository";
 import { INotificationRepository } from "./interfaces/inotification.repository";
+import { ISocialRepository } from "./interfaces/isocial.repository";
+import { ISmmPostRepository } from "./interfaces/ismm-post.repository";
+import { IJobRepository } from "./interfaces/ijob.repository";
+import { ISmmRuleRepository } from "./interfaces/ismm-rule.repository";
+import { ISmmContentRepository } from "./interfaces/ismm-content.repository";
 
 export default class UnitOfWork implements IUnitOfWork {
   public User: IUserRepository;
@@ -29,6 +34,11 @@ export default class UnitOfWork implements IUnitOfWork {
   public EmailTemplate: IEmailTemplateRepository;
   public Subscriber: ISubscriberRepository;
   public Notification: INotificationRepository;
+  public Social: ISocialRepository;
+  public SmmPost: ISmmPostRepository;
+  public Job: IJobRepository;
+  public SmmRule: ISmmRuleRepository;
+  public SmmContent: ISmmContentRepository;
 
   constructor(
     user = container.get<IUserRepository>(TYPES.IUserRepository),
@@ -43,6 +53,11 @@ export default class UnitOfWork implements IUnitOfWork {
     emailTemplate = container.get<IEmailTemplateRepository>(TYPES.IEmailTemplateRepository),
     subscriber = container.get<ISubscriberRepository>(TYPES.ISubscriberRepository),
     notification = container.get<INotificationRepository>(TYPES.INotificationRepository),
+    social = container.get<ISocialRepository>(TYPES.ISocialRepository),
+    smmPost = container.get<ISmmPostRepository>(TYPES.ISmmPostRepository),
+    job = container.get<IJobRepository>(TYPES.IJobRepository),
+    smmRule = container.get<ISmmRuleRepository>(TYPES.ISmmRuleRepository),
+    smmContent = container.get<ISmmContentRepository>(TYPES.ISmmContentRepository),
   ) {
     this.User = user;
     this.Account = account;
@@ -56,6 +71,11 @@ export default class UnitOfWork implements IUnitOfWork {
     this.EmailTemplate = emailTemplate;
     this.Subscriber = subscriber;
     this.Notification = notification;
+    this.Social = social;
+    this.SmmPost = smmPost;
+    this.Job = job;
+    this.SmmRule = smmRule;
+    this.SmmContent = smmContent;
   }
 
   // Prisma's defaults (maxWait 2s / timeout 5s) are too tight for this app: the

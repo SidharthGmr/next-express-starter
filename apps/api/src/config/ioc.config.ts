@@ -73,6 +73,30 @@ import { INotificationService } from '../services/interfaces/Inotification.servi
 import { NotificationService } from '../services/notification.service';
 import { INotificationRepository } from '../repository/interfaces/inotification.repository';
 import { NotificationRepository } from '../repository/notification.repository';
+import { FacebookController } from '../controllers/facebook.controller';
+import { SmmPostController } from '../controllers/smm-post.controller';
+import { IFacebookService } from '../services/interfaces/Ifacebook.service';
+import { FacebookService } from '../services/facebook.service';
+import { ISmmPostService } from '../services/interfaces/Ismm-post.service';
+import { SmmPostService } from '../services/smm-post.service';
+import { ISmmWorkerService } from '../services/interfaces/Ismm-worker.service';
+import { SmmWorkerService } from '../services/smm-worker.service';
+import { ISmmRuleService } from '../services/interfaces/Ismm-rule.service';
+import { SmmRuleService } from '../services/smm-rule.service';
+import { ISmmContentService } from '../services/interfaces/Ismm-content.service';
+import { SmmContentService } from '../services/smm-content.service';
+import { SmmRuleController } from '../controllers/smm-rule.controller';
+import { SmmContentController } from '../controllers/smm-content.controller';
+import { ISmmRuleRepository } from '../repository/interfaces/ismm-rule.repository';
+import { SmmRuleRepository } from '../repository/smm-rule.repository';
+import { ISmmContentRepository } from '../repository/interfaces/ismm-content.repository';
+import { SmmContentRepository } from '../repository/smm-content.repository';
+import { ISocialRepository } from '../repository/interfaces/isocial.repository';
+import { SocialRepository } from '../repository/social.repository';
+import { ISmmPostRepository } from '../repository/interfaces/ismm-post.repository';
+import { SmmPostRepository } from '../repository/smm-post.repository';
+import { IJobRepository } from '../repository/interfaces/ijob.repository';
+import { JobRepository } from '../repository/job.repository';
 
 export const container = new Container();
 
@@ -88,6 +112,10 @@ container.bind<ContactMessageController>(TYPES.ContactMessageController).to(Cont
 container.bind<EmailTemplateController>(TYPES.EmailTemplateController).to(EmailTemplateController);
 container.bind<SubscriberController>(TYPES.SubscriberController).to(SubscriberController);
 container.bind<NotificationController>(TYPES.NotificationController).to(NotificationController);
+container.bind<FacebookController>(TYPES.FacebookController).to(FacebookController);
+container.bind<SmmPostController>(TYPES.SmmPostController).to(SmmPostController);
+container.bind<SmmRuleController>(TYPES.SmmRuleController).to(SmmRuleController);
+container.bind<SmmContentController>(TYPES.SmmContentController).to(SmmContentController);
 
 container.bind<IAccountService>(TYPES.IAccountService).to(AccountService);
 container.bind<IUserService>(TYPES.IUserService).to(UserService);
@@ -101,6 +129,11 @@ container.bind<IContactMessageService>(TYPES.IContactMessageService).to(ContactM
 container.bind<IEmailTemplateService>(TYPES.IEmailTemplateService).to(EmailTemplateService);
 container.bind<ISubscriberService>(TYPES.ISubscriberService).to(SubscriberService);
 container.bind<INotificationService>(TYPES.INotificationService).to(NotificationService);
+container.bind<IFacebookService>(TYPES.IFacebookService).to(FacebookService);
+container.bind<ISmmPostService>(TYPES.ISmmPostService).to(SmmPostService);
+container.bind<ISmmWorkerService>(TYPES.ISmmWorkerService).to(SmmWorkerService);
+container.bind<ISmmRuleService>(TYPES.ISmmRuleService).to(SmmRuleService);
+container.bind<ISmmContentService>(TYPES.ISmmContentService).to(SmmContentService);
 
 container.bind<IAccountRepository>(TYPES.IAccountRepository).to(AccountRepository);
 container.bind<IUserRepository>(TYPES.IUserRepository).to(UserRepository);
@@ -114,6 +147,11 @@ container.bind<IContactMessageRepository>(TYPES.IContactMessageRepository).to(Co
 container.bind<IEmailTemplateRepository>(TYPES.IEmailTemplateRepository).to(EmailTemplateRepository);
 container.bind<ISubscriberRepository>(TYPES.ISubscriberRepository).to(SubscriberRepository);
 container.bind<INotificationRepository>(TYPES.INotificationRepository).to(NotificationRepository);
+container.bind<ISocialRepository>(TYPES.ISocialRepository).to(SocialRepository);
+container.bind<ISmmPostRepository>(TYPES.ISmmPostRepository).to(SmmPostRepository);
+container.bind<IJobRepository>(TYPES.IJobRepository).to(JobRepository);
+container.bind<ISmmRuleRepository>(TYPES.ISmmRuleRepository).to(SmmRuleRepository);
+container.bind<ISmmContentRepository>(TYPES.ISmmContentRepository).to(SmmContentRepository);
 
 container.bind<IUnitOfService>(TYPES.IUnitOfService).to(UnitOfService);
 container.bind<IUnitOfWork>(TYPES.IUnitOfWork).to(UnitOfWork);

@@ -9,6 +9,7 @@ import helmet from 'helmet';
 import swaggerJsdoc from 'swagger-jsdoc';
 import { swaggerOptions, relaxSpecForLocalMode } from './src/config/swagger';
 import routes from './src/routes/index.routes';
+import smmPublicRoutes from './src/routes/smmPublicRoutes';
 import prisma from './src/config/prisma';
 import logger from './src/utils/logger';
 import asyncHandler from './src/middleware/asyncHandler.middleware';
@@ -145,6 +146,10 @@ if (env.ENABLE_API_DOCS) {
 
 app.use(apiLimiter);
 
+// Before the clientId gate: Meta's OAuth redirect and the cron pinger cannot
+// carry the shared header. Each route enforces its own guard.
+app.use(smmPublicRoutes);
+
 app.use(asyncHandler(clientidMiddleware.verify));
 app.use('/', routes);
 
@@ -165,6 +170,18 @@ app.use(errorHandler);
 // server is only started when this file is the process entry point.
 
 if (require.main === module) {
+  // Dev-only in-process worker. On serverless the /smm/cron/tick route drains instead.
+  if (env.SMM_WORKER_IN_PROCESS && env.FACEBOOK_APP_ID) {
+    const { container } = require('./src/config/ioc.config');
+    const { TYPES } = require('./src/config/ioc.types');
+    const worker = container.get(TYPES.ISmmWorkerService);
+    const interval = setInterval(() => {
+      worker.tick().catch((error: Error) => logger.error('smm worker tick failed', { error: error.message }));
+    }, env.SMM_WORKER_INTERVAL_MS);
+    interval.unref();
+    logger.info('smm in-process worker started', { intervalMs: env.SMM_WORKER_INTERVAL_MS });
+  }
+
   const server = app.listen(env.PORT, () => {
     logger.info('api started', {
       port: env.PORT,

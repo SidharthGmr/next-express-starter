@@ -15,6 +15,7 @@ import IMediaService from './IMediaService';
 import ISubscriberService from './ISubscriberService';
 import INotificationService from './INotificationService';
 import IUserListService from './IUserListService.ts';
+import ISmmService from './ISmmService';
 
 export default interface IUnitOfService {
   HttpService: IHttpService;
@@ -34,4 +35,5 @@ export default interface IUnitOfService {
   MediaService: IMediaService;
   SubscriberService: ISubscriberService;
   NotificationService: INotificationService;
+  SmmService: ISmmService;
 }
